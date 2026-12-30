@@ -1,0 +1,13 @@
+Stickman Story Animation
+Clara Vale Studio
+https://claravale.studio/skills/stickman-story-animation
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+CMU subject 16, clips 15, 17 and 18. BVH conversion by Bruce Hahne.
+See assets/READMEFIRST.txt for the original conversion notes and usage terms.
+The bundled FK tracks and rig derive from this data.
+Blender and Rigify are separate tools. Third-party software and model weights
+are distributed separately under their respective terms.
+The three sample lines were synthesized locally with Qwen3-TTS-12Hz-1.7B-Base
+without reference audio. The sound effects were generated procedurally.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stickman Story Animation"
+  short_description: "Animate stickman stories with acting, narration and Foley"
+  default_prompt: "Use $stickman-story-animation to stage a short story with a clear handoff, English narration and timed sound effects."
