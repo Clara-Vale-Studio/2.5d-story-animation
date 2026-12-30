@@ -1,8 +1,8 @@
-# Stickman Story Animation Skill
+# 2.5D Story Animation Skill
 
-[Watch the demo and download the ZIP](https://claravale.studio/skills/stickman-story-animation) · [Install from GitHub](#1-install) · [Directing guide](references/director.md) · [Voice and sound](#4-voice-and-sound)
+[Watch the demo and download the ZIP](https://claravale.studio/skills/2.5d-story-animation) · [Install from GitHub](#1-install) · [Directing guide](references/director.md) · [Voice and sound](#4-voice-and-sound)
 
-Animate a short story in which the characters do the talking with their hands, eyes and posture. This skill gives Codex, Claude Code and Google Antigravity an editable 2D scene, motion tracks and a local sound studio. Start with **The Letter**, a brother walking across a rainy room to give his sister an envelope.
+Animate a short story in which the characters do the talking with their hands, eyes and posture. This skill gives Codex, Claude Code and Google Antigravity a layered scene with 2D cartoon characters on a pre-rendered background, motion tracks and a local sound studio. Start with **The Letter**, a brother walking across a rainy room to give his sister an envelope.
 
 <p align="center">
   <img src="docs/shot-1.jpg" width="32%" alt="A boy approaches the table while Mia faces the window">
@@ -10,34 +10,36 @@ Animate a short story in which the characters do the talking with their hands, e
   <img src="docs/shot-3.jpg" width="32%" alt="Mia recognizes the handwriting and smiles">
 </p>
 
-**The Letter** · [Play with sound](https://claravale.studio/skills/stickman-story-animation#watch) · [MP4](examples/letter.mp4) · [English captions](examples/letter.vtt) · 9 seconds · 1280 × 720 · 25 fps
+**The Letter** · [Play with sound](https://claravale.studio/skills/2.5d-story-animation#watch) · [MP4](examples/letter.mp4) · [English captions](examples/letter.vtt) · 9 seconds · 1280 × 720 · 25 fps
 
 The demo runs offline after the Python dependencies and FFmpeg are installed. It includes three English voice takes, 17 effects and ambience files, a painted room, an editable Blender rig and three motion clips. The standard render reads precomputed joint tracks. Blender, speech generation and model downloads are optional.
 
 ## Install with a prompt
 
-> Install https://github.com/Clara-Vale-Studio/stickman-story-animation for my coding agent. Keep existing skills and projects intact. Check FFmpeg and Python, create an isolated environment, then run the included demo in a fresh output directory. Show me the MP4 and the paths to its separate audio tracks.
+> Install https://github.com/Clara-Vale-Studio/2.5d-story-animation for my coding agent. Keep existing skills and projects intact. Check FFmpeg and Python, create an isolated environment, then run the included demo in a fresh output directory. Show me the MP4 and the paths to its separate audio tracks.
 
 ## 1. Install
 
 Use macOS or Linux, Bash, Python 3.10 or later and an FFmpeg build with ffprobe, libx264 and AAC. Python 3.12 is recommended if you also plan to synthesize narration on an Apple silicon Mac. On macOS you can install missing tools with `brew install python@3.12 ffmpeg`.
 
-**ZIP** · [Download from Clara Vale Studio](https://claravale.studio/skills/stickman-story-animation#get-top), extract it and open a terminal inside the folder containing install.sh. Skip the clone step.
+**ZIP** · [Download from Clara Vale Studio](https://claravale.studio/skills/2.5d-story-animation#get-top), extract it and open a terminal inside the folder containing install.sh. Skip the clone step.
 
 **GitHub** · Clone the project once.
 
 ~~~bash
-git clone https://github.com/Clara-Vale-Studio/stickman-story-animation.git
-cd stickman-story-animation
+git clone https://github.com/Clara-Vale-Studio/2.5d-story-animation.git
+cd 2.5d-story-animation
 ~~~
 
 Choose one installer. You can also run the demo directly from the checkout.
 
 | Agent | Command | Installed folder |
 | --- | --- | --- |
-| Codex | `bash install.sh codex` | `~/.agents/skills/stickman-story-animation` |
-| Claude Code | `bash install.sh claude` | `~/.claude/skills/stickman-story-animation` |
-| Google Antigravity | `bash install.sh antigravity /path/to/workspace` | `.agents/skills/stickman-story-animation` inside that workspace |
+| Codex | `bash install.sh codex` | `~/.agents/skills/2-5d-story-animation` |
+| Claude Code | `bash install.sh claude` | `~/.claude/skills/2-5d-story-animation` |
+| Google Antigravity | `bash install.sh antigravity /path/to/workspace` | `.agents/skills/2-5d-story-animation` inside that workspace |
+
+The display name is **2.5D Story Animation**. The agent identifier and installation folder use `2-5d-story-animation` because skill identifiers exclude periods. Invoke it with `$2-5d-story-animation` in Codex.
 
 The installer copies the skill and its resources. It stops if the destination exists. To upgrade, keep your edited projects separate, move the previous installation to a backup folder and rerun the installer. Start a fresh agent session after installing.
 
@@ -156,4 +158,4 @@ Use `python scripts/check.py` to check joint lengths, shoulder anchors, foot sup
 
 The original code is available under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [conversion notes](assets/READMEFIRST.txt). The data used in this project was obtained from [CMU Motion Capture](https://mocap.cs.cmu.edu/). The database was created with funding from NSF EIA-0196217. Subject 16 clips 15, 17 and 18 use Bruce Hahne’s BVH conversion. External tools and models retain their own terms.
 
-[Clara Vale Studio](https://claravale.studio/skills/stickman-story-animation) · [All animation skills](https://claravale.studio/skills) · [Report an issue](https://github.com/Clara-Vale-Studio/stickman-story-animation/issues)
+[Clara Vale Studio](https://claravale.studio/skills/2.5d-story-animation) · [All animation skills](https://claravale.studio/skills) · [Report an issue](https://github.com/Clara-Vale-Studio/2.5d-story-animation/issues)

@@ -7,7 +7,7 @@ case "${1:-}" in
   antigravity) dest="${2:-$PWD}/.agents/skills" ;;
   *) echo 'Usage: bash install.sh codex|claude|antigravity [workspace]' >&2; exit 2 ;;
 esac
-dest="$dest/stickman-story-animation"
+dest="$dest/2-5d-story-animation"
 mkdir -p "$(dirname "$dest")"
 mkdir "$dest" || { echo "Choose a fresh location. Existing skills are kept." >&2; exit 1; }
 cd "$root"

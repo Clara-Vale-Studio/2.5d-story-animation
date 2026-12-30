@@ -1,9 +1,9 @@
 ---
-name: stickman-story-animation
-description: Animate narrated 2D stickman stories with expressive faces, grounded walks, turns, hand-to-prop contact, English narration, Foley and ambience. Use for character-led story shorts, stick figure acting, prop exchanges and sound-timed scenes. Includes a runnable landscape handoff and optional Blender Rigify motion editing.
+name: 2-5d-story-animation
+description: Animate 2.5D stories with layered 2D cartoon characters, expressive faces, grounded walks, turns, hand-to-prop contact, English narration, Foley and ambience. Use for character-led story shorts, cartoon acting, prop exchanges and sound-timed scenes. Includes a runnable landscape handoff and optional Blender Rigify motion editing.
 ---
 
-# Stickman Story Animation
+# 2.5D Story Animation
 
 Use the installed folder as a read-only template. Work in a new project folder with copies of scripts, assets, examples, lines.json and cues.json. Preserve the user's original projects and previous cuts. Read README.md for setup and references/director.md for motion, staging and sound decisions. Work locally. Publishing is a separate action.
 

@@ -1,6 +1,6 @@
 # Directing the handoff
 
-[Back to setup](../README.md) · [Watch the example](https://claravale.studio/skills/stickman-story-animation#watch)
+[Back to setup](../README.md) · [Watch the example](https://claravale.studio/skills/2.5d-story-animation#watch)
 
 ## Read the silhouette
 
