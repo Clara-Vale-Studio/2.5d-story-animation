@@ -4,6 +4,7 @@ from math import sin,cos,pi,sqrt,hypot,atan2
 import random,sys,subprocess
 from PIL import Image,ImageDraw,ImageFilter,ImageChops
 import act as a
+import expression as fx
 from mocap import walk,arm as walking_arm,approach,step_arm,shoe_path,girl_arm,knee_x,straight,turning,base
 from joints import swing_arm,advance
 from act import tube,stroke,oval,poly,mix,ink
@@ -31,7 +32,7 @@ def leg(p,q,sign,col,shoe,t,near):
     stroke([(x-sign*23,y+19-20*pitch),(x+sign*39,y+19+35*pitch)],'#e2d8e1',6)
 def fingers(w,ang,scale=.6):
     a.hand(w,ang,k=scale,curl=.53)
-def head(x,y,face,girl,blink,smile,down):
+def head(x,y,face,girl,blink,smile,down,acting=None,brow=0,*,speech=None):
     # face = -2 back, -1 profile, 0 frontal, +1 opposite profile
     hair='#542936' if girl else '#583328'
     if face<=-1.73:
@@ -42,9 +43,8 @@ def head(x,y,face,girl,blink,smile,down):
     r=min(1,abs(face))
     oval((x,y),112,102,skin,5)
     def pt(u,v):return x+side*u,y+v
-    poly([pt(u,v) for u,v in [(-104,33+22*r),(-115,-24),(-124,-31),(-102,-45),(-87,-76),(-42,-97),(-53,-105),(15,-103),(36,-111),(31,-103),(71,-90),(96,-62),(106,-36),(72,-53),(55,-37),(24,-31),(-36+42*r,-30),(-70+28*r,-9),(-91,20+21*r)]],hair)
-    for i in range(3):stroke([pt(-43+10*i,-84),pt(-62+10*i,-49)],'#844d45',3)
-    if r>.74:oval(pt(-58,17),13,18,skin,3)
+    poly([pt(u,v) for u,v in [(-104,33+22*r),(-115,-24),(-124,-31),(-102,-45),(-87,-76),(-42,-97),(-53,-105),(15,-103),(36,-111),(31,-103),(71,-90),(96,-62),(106,-36),(72+17*r,-53),(55+22*r,-37),(24+26*r,-31),(-36+41*r,-30),(-70+28*r,-9),(-91+15*r,20+21*r)]],hair)
+    for i in range(3):stroke([pt(-43+10*i+23*r,-84),pt(-62+10*i+28*r,-49)],'#844d45',3)
     if face < -1:
         # Back hair progressively reveals the far cheek on a turn.
         u=ease(-face,1,1.73)
@@ -56,17 +56,22 @@ def head(x,y,face,girl,blink,smile,down):
         arc += [(x+edge+20*sin(pi*j/16)*sin(limit), y+h*(1-j/8)) for j in range(1,16)]
         poly(arc,'#542936',3)
         if u>.86:return
+    gaze=r
+    if acting is not None:
+        gaze=mix(acting,(0,0),(.62,0),(.83,-.62),(1.32,-.62),(1.53,1),(2.46,.65))
+        brow+=mix(acting,(0,0),(.45,5),(.86,1),(1.24,6),(1.9,0))
     for j in (-1,1):
-        if j==1 and r>.81:continue
-        u=69*r+j*38*(1-.71*r)+max(0,-face-1)*46
-        v=8+down*10
-        w=16 if j<0 else max(7,16-9*r)
-        v+=blink*15
-        if blink<.97:oval(pt(u+3,v+12*(1-blink)),w-3,17*(1-blink),ink)
-        stroke([pt(u-w,v),pt(u,v+blink*3),pt(u+w,v)],ink,8)
-        stroke([pt(u-w,v-17),pt(u,v-22-5*smile),pt(u+w,v-19)],ink,6)
+        w=16 if j<0 else 16*(1-.3*r)*(1-ease(r,.59,.814))
+        u=72*r+j*37*(1-.61*r*r)+max(0,-face-1)*46
+        if j>0:u=min(u,96-1.25*w)
+        fx.eye(*pt(u,18+down*8),w,blink,gaze*side,brow+4*smile,
+               side*j*(3+.58*brow),brow/12)
     if face < -1.49:return
-    stroke([pt(69*r-11,55+down*7),pt(69*r,54+down*7+smile*9),pt(69*r+11,55+down*7)],ink,5)
+    if speech is not None:
+        clock,track=speech
+        fx.mouth(clock,x,y+down*7,side*r,track)
+    elif acting is None:
+        fx.draw(smile,[(0,'rest'),(1,'grin')],*pt(63*r,51+down*7),r)
 def table():
     for x in [610,768]:
         poly([(x-11,512),(x+11,512),(x+8,649),(x-8,649)],'#693925')
@@ -81,10 +86,7 @@ def envelope(p):
     oval((x,y+5),13,13,'#b22e37',2)
     stroke([(x-6,y+2),(x,y+8),(x+6,y+2)],'#ffb5a2',3)
 def grip(p,side,u):
-    x,y=p
-    for i in [-1,0,1]:
-        tube([(x+side*8,y+i*10),(x-side*(4+10*u),y+i*(13-4*u))],skin,9,2)
-    tube([(x+side*3,y-9),(x-side*14,y-16)],skin,12,2)
+    a.paper_grip(p,side,u)
 def blink_at(t,*events):
     return max(mix(t,(v-.09,0),(v,1),(v+.04,1),(v+.16,0)) for v in events)
 def bezier(points):
@@ -96,43 +98,41 @@ def bezier(points):
             result.append(blend(blend(blend(p,q,u),blend(q,r,u),u),blend(blend(q,r,u),blend(r,s,u),u),u))
     return result
 
-def sister_head(x,y,t,turn,nod):
+def sister_head(x,y,t,turn,nod,*,custom_eye=False):
     # The ponytail trails the rotation. The band follows the scalp.
     hair='#522537'
     def xy(u,v):return (x+u,y+v)
-    def curve(*pts):return bezier([xy(*p) for p in pts])
     oval((x,y),112,104,hair,5)
-    view=ease(turn,.09,.98)
+    view=turn
     if view>.003:
         edge=-110+169*view
         # Reveal the cheek from behind the hair as the head turns.
         from math import acos
         angle=acos(-edge/110)
-        pts=[xy(-109*cos(angle*i/38),101*sin(angle*i/38)) for i in range(-38,39)]
+        pts=[xy(-109*cos(angle*i/38),max(-19-33*view,101*sin(angle*i/38))) for i in range(-38,39)]
         h=101*sin(angle)
-        pts+=[xy(edge+12*view*sin(pi*j/20),h*(1-j/10)) for j in range(1,20)]
+        pts+=[xy(edge+12*view*sin(pi*j/20),max(-19-33*view,h*(1-j/10))) for j in range(1,20)]
         poly(pts,skin,3)
     # swept fringe
-    if view>.04:
+    if view>.003:
+        # Slide the fringe in with the cheek instead of switching on a full cap.
+        def curve(*pts):
+            return bezier([xy(-109+(u+109)*view,v*(.32+.68*view)-12*(1-view)) for u,v in pts])
         cap=curve((-109,-17),(-101,-111),(-2,-125),(58,-87),(97,-65),(112,-24),(91,10),(47,14),(0,-9),(-58,-56),(-72,-31),(-92,-20),(-109,-17))
-        poly(cap,hair,4)
-        stroke(curve((-42,-82),(-6,-76),(32,-29),(79,-26)),'#814251',4)
-        stroke(curve((-15,-87),(11,-78),(42,-44),(62,-44)),'#814251',3)
-    if view>.5:
-        v=ease(view,.5,1)
+        poly(cap,hair,max(1,4*view))
+        stroke(curve((-42,-82),(-6,-76),(32,-29),(79,-26)),'#814251',max(1,4*view))
+        stroke(curve((-15,-87),(11,-78),(42,-44),(62,-44)),'#814251',max(1,3*view))
+    if view>.29 and not custom_eye:
+        v=ease(view,.29,.96)
         b=x-92+34*v
         down=ease(t,5,5.74)-.67*ease(t,7.9,8.4)
-        lid=y+4+down*11+blink_at(t,5.03,7.74)*14
-        opening=(1-blink_at(t,5.03,7.74))*v
-        if opening>.04:oval((b-2,lid+13*opening),13*v,17*opening,ink)
-        stroke([(b-22*v,lid-5),(b-14*v,lid),(b+16*v,lid)],ink,7)
         smile=ease(t,7.23,7.88)
-        stroke([(b-15*v,lid-21),(b,lid-26-smile*5),(b+15*v,lid-23)],ink,6)
-        stroke([(b-17*v,y+56+nod),(b-6*v,y+56+nod+smile*6),(b+7*v,y+55+nod-smile*3)],ink,5)
-    if view>.82:
-        a1=ease(view,.82,1)
-        oval(xy(47,14),14*a1,17*a1,skin,3)
-        stroke([xy(44,12),xy(50,10),xy(49,17)],'#c88988',2)
+        lift=ease(t,4.76,5.06)-ease(t,5.24,5.64)
+        fx.eye(b,y+17+down*10,15*v,max(1-ease(v,.14,.68),blink_at(t,3.49,5.03,7.74)),-.6,5*lift+4*smile,
+               -6+5*smile,lift,-1)
+        if v>.09:
+            fx.draw(t,[(3,'ask'),(5.1,'wow'),(5.62,'ask'),(7.18,'M'),(7.92,'grin')],
+                    x-59-16*(1-v),y+53+nod,-.9,scale=v)
     bx=-9+112*turn
     sway=29*(turn-ease(t,3.49,4.02))+step_arm(t-.06,True)*.42+3*sin(4*t)+nod*.6
     def P(u,v):return xy(bx+u+sway*(v+30)/150,v)
@@ -214,8 +214,9 @@ def sister(t,target):
         # Keep the hand close to the forearm direction; fingers curl around the edge.
         rot=min(1.58,-beta*pi/180)*.72+.28*1.58*ease(t,5.46,5.88)
         a.hand(wr,pi+rot,k=.51,side=-1,curl=.6-.32*ease(t,5.31,5.69)+.62*ease(t,5.69,5.92))
-    else:oval(wr,19,18,skin,3)
-    sister_head(bx-14*turn,by-73+9*nod,t,ease(t,3.34,3.85),nod*6)
+    else:a.paper_grip(wr,1,ease(t,5.76,5.96),front=False)
+    yaw=ease(t,3.27,3.90)
+    sister_head(bx-10*yaw-4*turn,by-73+9*nod+4*sin(pi*yaw),t,yaw,nod*6)
     a.d=ImageDraw.Draw(canvas)
     sprite=layer.resize((round(1160*z),round(1180*z)),Image.Resampling.LANCZOS)
     canvas.alpha_composite(sprite,(round(2*(x-z*ox)),round(2*(floor-z*oy))))
@@ -297,7 +298,7 @@ def scene(t):
     if gl<.5:
         angle=pi-min(1.55,beta*pi/180*.88+.42*(ease(t,2.76,3.12)-ease(t,3.35,3.65)))
         a.hand(wl,angle,k=.56,curl=.54-.32*ease(t,2.72,3.15)+.45*gl)
-    else:oval(wl,19,18,skin,3)
+    else:a.paper_grip(wl,-1,gl,front=False)
     envelope(p)
     if gl>=.5:grip(wl,-1,gl)
     if t>=5.88:grip(wr,1,ease(t,5.76,5.96))

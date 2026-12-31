@@ -27,34 +27,65 @@ def mix(t,*keys):
             u=max(0,(t-a)/(b-a))
             return x+(y-x)*u*u*(3-2*u)
     return keys[-1][1]
-def hand(p,angle=0,k=1,side=1,turn=1,curl=0,point=0,close=False):
-    # turn +1 palm, -1 back. Keep stroke width through edge-on view.
-    a,b=p
-    def at(x,y):
-        x*=side
-        return a+k*(x*cos(angle)-y*sin(angle)),b+k*(x*sin(angle)+y*cos(angle))
-    def digit(path,width):
-        tube([at(*q) for q in path],white,k*width,3 if close else 4)
+def hand(p,angle=0,k=1,side=1,turn=1,curl=0,point=0,close=False,*,color='#fff5ea'):
+    """Wrist pivot, three fingers plus opposed thumb. close adds a fourth finger."""
+    c=max(0,min(1,curl))
+    turn=max(-1,min(1,turn))
+    ca,sa=cos(angle),sin(angle)
+    def xy(u,v):
+        u*=side
+        return p[0]+k*(u*ca-v*sa),p[1]+k*(u*sa+v*ca)
+    def line(path,col,width):
+        stroke([xy(*q) for q in path],col,k*width)
     n=4 if close else 3
-    spread=.26+.74*abs(turn)
-    for i in reversed(range(n)):
-        f=i-(n-1)/2
-        x=f*(14 if close else 19)*turn
-        h=(47,53,48,35)[i] if close else (48,53,42)[i]
-        bend=curl if i==0 else max(curl,point)
-        y=-37-h*(1-.86*bend)
-        digit([(x,-27),(x+f*4*turn,-40-h*.46*(1-bend)),(x+f*9*turn+11*(1-abs(turn)),y)],12 if close else 19)
-    thumb=-turn*(42-33*curl)
-    if turn<-.32:digit([(-13*turn,-11),(thumb-7*(1-abs(turn)),-31+curl*6)],14 if close else 19)
-    oval(at(0,-19),k*(15+16*spread),k*29,white,3 if close else 4)
-    if turn>0 and close:
-        stroke([at(-18*turn,-24),at(14*turn,-29)],'#d9cbdb',2)
-    if turn<-.5 and close:
-        for i in range(8):
-            x=(i%4)*9-15
-            y=-12-(i//4)*11
-            stroke([at(x,y),at(x+1,y-3)],'#a092ad',1.3)
-    if turn>=-.32:digit([(-13*turn,-11),(thumb-7*(1-abs(turn)),-31+curl*6)],14 if close else 19)
+    edge=abs(turn)
+    thick=3.5 if close else 4.6
+    palm=30+23*edge
+    bones=[([(0,0),(0,-18)],.76*palm), ([(0,-18),(0,-34)],palm)]
+    digits=[]
+    for i in range(n):
+        f=(i/(n-1)-.5)*2
+        x=f*17*turn
+        length=((38,44,39,29) if close else (39,45,34))[i]
+        bend=max(c,point if i else 0)
+        bend=min(1,bend*(1+.085*f))
+        dx=(f*5*turn+7*(1-edge))*(1-bend)
+        mid=(x+dx,-36-length*.53*(1-.45*bend))
+        end=(x+1.8*dx+turn*bend*4,-36-length*(1-bend)+bend**3*14)
+        digits.append(([(x,-31),mid,end],14.5 if close else 19))
+    opposition=max(c,point*.8)
+    thumb=([(-11*turn,-16),(-32*turn,-32),((-44+47*opposition)*turn,-49+14*opposition)],19)
+    # Merge roots into one silhouette, then mark only the distal separations.
+    paths=bones+digits+[thumb]
+    for extra,col in [(thick*2,ink),(0,color)]:
+        for path,width in paths:line(path,col,width+extra)
+    for i,(path,width) in reversed(list(enumerate(digits))):
+        fold=max(c,point if i else 0)
+        if i and edge>.05 and (fold<=.56 or turn<0):
+            _,m,e=path
+            _,m2,e2=digits[i-1][0]
+            line([((e[0]+e2[0])/2,max(e[1],e2[1])-3),
+                  ((m[0]+m2[0])/2,(m[1]+m2[1])/2),
+                  ((path[0][0]+digits[i-1][0][0][0])/2,-40)],ink,3.4*edge)
+        if fold>.56 and turn>0:
+            line(path[1:],ink,width+5*(fold-.56)/.44)
+            line(path[1:],color,width)
+    if turn>0:
+        line(thumb[0][1:],ink,19+6*turn)
+        line(thumb[0],color,19)
+        line([(-12,-13),(-6,-20),(-5,-26)],'#dfbbbe',2.2*turn)
+
+def paper_grip(p,side,u,color='#fff5ea',front=True):
+    """Render rear fingers before paper and opposing thumb after paper."""
+    x,y=p
+    def q(s,t):return x+s*side,y+t
+    if not front:
+        for i in range(3):
+            tube([q(6,-10+i*10),q(-13-6*u+abs(i-1)*4,-12+i*10)],color,11,2)
+        tube([q(10,3),q(4,-4)],color,28,2.5)
+    else:
+        tube([q(8,6),q(2,1),q(-4-10*u,-6-3*u)],color,13,2.3)
+        stroke([q(6,7),q(3,5)],'#dfbbbe',1.6)
 
 def cuff(p,q,width,depth):
     x,y=p
@@ -76,3 +107,37 @@ def arm(s,w,sign,angle,elbow=None,**pose):
     tube([e,along(.36)],blue,72)
     cuff(along(.50),w,46,23)
     hand(w,angle,**pose)
+
+def lever_grip(q,fist,folds,color='#fff5ea'):
+    """q maps handle-local coordinates to world space. +y points down the grip."""
+    # Thumb passes below the lever. Knuckles meet the upper tangent first.
+    tube([q(-17,0),q(-10,12),q(4,9)],color,11,2)
+    tube([q(-17,-4),q(-11,-8),q(4,-9)],color,24,2.4)
+    stroke([q(-23,0),q(-16,-2),q(-12,5)],color,17)
+    joints=[]
+    for i,fold in enumerate(folds):
+        u=(i-(len(folds)-1)/2)*10
+        v=-10-3*sin(i*1.18)
+        reach=(1-fold)*(1-fist)
+        root=q(u,v)
+        mid=q(u+u*.09*reach,v+9-16*reach)
+        end=q(u+u*.16*reach,8+3*sin(i*1.36)-reach*(31+4*sin(i)))
+        joints.append([root,mid,end])
+    for path in joints:
+        stroke(path,ink,13)
+    for path in joints:
+        stroke(path,color,10)
+    for left,right in zip(joints,joints[1:]):
+        seam=[((l[0]+r[0])/2,(l[1]+r[1])/2) for l,r in zip(left,right)]
+        stroke(seam,ink,1.9)
+    # Close the joins where the rounded fingertips meet.
+    for left,right in zip(joints,joints[1:]):
+        for i in (0,-1):
+            x,y=left[i];u,v=right[i]
+            X,Y=(x+u)/2,(y+v)/2
+            length=max(1,hypot(u-x,v-y))
+            sign=1 if (right[-1][1]-right[0][1])*(1 if i else -1)>0 else -1
+            stroke([(X,Y),(X-sign*(v-y)*3/length,Y+sign*(u-x)*3/length)],ink,1.9)
+    if fist>.02:
+        tube([q(-10,6),q(-10+15*fist,6-4*fist)],color,10*fist,1.8*fist)
+    return joints

@@ -10,9 +10,21 @@ Animate a short story in which the characters do the talking with their hands, e
   <img src="docs/shot-3.jpg" width="32%" alt="Mia recognizes the handwriting and smiles">
 </p>
 
-**The Letter** · [Play with sound](https://claravale.studio/skills/2.5d-story-animation#watch) · [MP4](examples/letter.mp4) · [English captions](examples/letter.vtt) · 9 seconds · 1280 × 720 · 25 fps
+**The Letter** · [Play the included MP4](examples/letter.mp4) · [English captions](examples/letter.vtt) · 9 seconds · 1280 × 720 · 25 fps
 
 The demo runs offline after the Python dependencies and FFmpeg are installed. It includes three English voice takes, 17 effects and ambience files, a painted room, an editable Blender rig and three motion clips. The standard render reads precomputed joint tracks. Blender, speech generation and model downloads are optional.
+
+## New in 1.1
+
+[Watch A Sky for Mia](https://claravale.studio/skills/2.5d-story-animation#watch) · 31 seconds · English audio and captions
+
+Watch the brother call out to Mia, close his fingers around the door handle and pass her a letter. This longer film showcases the V7 character animation. The runnable example in this repository is the updated nine-second handoff, **The Letter**.
+
+- Time cartoon mouth shapes to dialogue with a short list of cues. Narration can play while the characters listen.
+- Lead a turn with the eyes and let the shoulders follow. Rounded lids, shifting brows and softer blinks carry the reaction.
+- Animate a grasp with independent fingers. Draw the thumb over the paper and the other fingers behind it.
+
+See the [acting guide](references/director.md#acting-with-hands-eyes-and-mouth) for a dialogue example and grip controls. To update an existing installation, move its folder outside your skills directory as a backup, then install the latest copy. Existing projects keep their own scripts.
 
 ## Install with a prompt
 
@@ -81,6 +93,10 @@ A coding agent adapts the scene files for each shot. The demo is a worked exampl
 | Regression checks | scripts/check.py |
 
 For a longer short, split the script into shots and save the start and end pose, prop owner and screen direction of each. Render one exchange before expanding the shot list. The sample covers one scene. It has no automatic dialogue lip sync or long-form continuity engine.
+
+### Hands and facial acting
+
+The demo uses layered paper grips, rounded eyelids and gradual turns. The characters keep a clean, earless silhouette from front to profile. For other scenes you can animate an open hand, fist, pointing pose or lever grip, then key the gaze, brows and cartoon mouth independently. The [acting guide](references/director.md#acting-with-hands-eyes-and-mouth) includes a timed speech example. Mouth cues are authored by hand. The supplied nine-second demo uses narration.
 
 ## 4. Voice and sound
 

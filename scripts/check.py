@@ -38,3 +38,20 @@ print('Stances and receiving wrist verified',max(errors))
 
 assert len(contacts)==75 and max(contacts)<.001
 print("Both shoulder pivots, arm lengths and 75 giver contact frames verified.")
+
+# Exercise controls that the narrated handoff doesn't use.
+import expression as fx
+from math import pi
+for i in range(51):
+    t=i/50
+    layer=Image.new('RGBA',(1100,700))
+    a.d=ImageDraw.Draw(layer)
+    a.hand((110,200),turn=2*t-1,curl=t,point=1-t,close=i%2==0)
+    def handle(u,v):
+        return 180+u,180+v
+    joints=a.lever_grip(handle,0,[t]*3)
+    assert len(joints)==3
+    if i==50:assert all(root[1]<180<tip[1] for root,mid,tip in joints)
+    letter.head(350,170,t,False,letter.blink_at(t,.65),0,0,speech=(t,fx.CALL))
+    assert layer.getbbox()
+print('Hand controls, lever contact, blink and speech render passed.')
